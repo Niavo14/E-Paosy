@@ -1,0 +1,74 @@
+{
+  "expo": {
+    "name": "E-Paosy",
+    "slug": "E-Paosy",
+    "version": "1.0.3",
+    "orientation": "portrait",
+    "icon": "./assets/images/logo-e-paosy.png",
+    "scheme": "epaosy",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "com.niavo.EPaosy",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/images/logo-e-paosy-removebg.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.VIBRATE",
+        "android.permission.POST_NOTIFICATIONS"
+      ]
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/logo-e-paosy.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/logo-e-paosy.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#ffffff",
+          "dark": {
+            "backgroundColor": "#000000"
+          }
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Autoriser E-PAOSY à utiliser Face ID pour la connexion sécurisée."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/logo-e-paosy-removebg.png",
+          "color": "#E6F4FE",
+          "sounds": []
+        }
+      ],
+      "expo-web-browser",
+      "@react-native-google-signin/google-signin",
+      "expo-sqlite",
+      "@react-native-community/datetimepicker"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "ad11e916-94e0-4323-98d6-3c1c9b64dc3a"
+      }
+    }
+  }
+}

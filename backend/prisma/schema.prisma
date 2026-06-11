@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Account {
+  id                  String               @id @default(uuid())
+  username            String               @unique
+  password            String
+
+  // Google OAuth (social sign-up)
+  googleProviderId    String?              @unique
+  googleEmail         String?
+
+  goals               Goal[]
+  labels              Label[]
+  transactions        Transaction[]
+  wallets             Wallet[]
+  roles               UserRole[]
+  sessions            Session[]
+}
+
+
+model Session {
+  id           String   @id @default(uuid())
+  deviceId     String
+  deviceName   String?
+  createdAt    DateTime @default(now())
+  lastActiveAt DateTime @default(now())
+  accountId    String
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, deviceId])
+}
+
+model Role {
+  id          String     @id @default(uuid())
+  name        String     @unique
+  description String?
+  UserRole    UserRole[]
+
+  @@map("__role__")
+}
+
+model UserRole {
+  accountId String
+  roleId    String
+  role      Role    @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@id([accountId, roleId])
+  @@map("__user_role__")
+}
+
+model File {
+  id   String @id @default(uuid())
+  path String @unique
+}
+
+model Wallet {
+  id           String        @id @default(uuid())
+  name         String        @unique
+  type         String
+  description  String?
+  amount       Int
+  isActive     Boolean       @default(true)
+  createdAt    DateTime?     @default(now())
+  color        String        @default("#00ff00")
+  isArchived   Boolean       @default(false)
+  iconRef      String?
+  accountId    String
+  goals        Goal[]
+  transactions Transaction[]
+  account      Account       @relation(fields: [accountId], references: [id])
+}
+
+model Label {
+  id                String             @id @default(uuid())
+  name              String
+  createdAt         DateTime?          @default(now())
+  updatedAt         DateTime           @updatedAt
+  color             String             @default("#00ff00")
+  iconRef           String?
+  isArchived        Boolean            @default(false)
+  accountId         String
+  account           Account            @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  transactionLabels TransactionLabel[]
+  goals             Goal[]
+}
+
+model Transaction {
+  id                String             @id @default(uuid())
+  date              DateTime
+  type              String
+  description       String?
+  amount            Int
+  createdAt         DateTime?          @default(now())
+  updatedAt         DateTime?          @updatedAt
+  walletId          String
+  accountId         String
+  goalId            String?
+  account           Account            @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  wallet            Wallet             @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  transactionLabels TransactionLabel[]
+  goal              Goal?              @relation(fields: [goalId], references: [id])
+}
+
+model Goal {
+  id            String        @id @default(uuid())
+  name          String
+  createdAt     DateTime?     @default(now())
+  updatedAt     DateTime      @updatedAt
+  startingDate  DateTime
+  endingDate    DateTime
+  color         String        @default("#00ff00")
+  iconRef       String?
+  isArchived    Boolean       @default(false)
+  isCompleted   Boolean       @default(false)
+  targetAmount  Int
+  currentAmount Int           @default(0)
+  type          String
+  walletId      String
+  wallet        Wallet        @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  labelId       String?
+  label         Label?        @relation(fields: [labelId], references: [id], onDelete: SetNull)
+  accountId     String
+  account       Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  transactions  Transaction[]
+}
+
+
+model TransactionLabel {
+  transactionId String
+  labelId       String
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  label         Label       @relation(fields: [labelId], references: [id], onDelete: Cascade)
+
+  @@id([transactionId, labelId])
+}
+
